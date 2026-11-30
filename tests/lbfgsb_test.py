@@ -178,23 +178,27 @@ class LbfgsbTest(test_util.JaxoptTestCase):
     data = (x, y)
     fun = objective.multiclass_logreg_with_intercept
 
-    w_init = jnp.zeros((x.shape[1], 3))
-    b_init = jnp.zeros(3)
-    pytree_init = (w_init, b_init)
+    # Class 2 is separable on this unregularized dataset, so the compact
+    # L-BFGS-B subspace matrix becomes ill conditioned and can lose positive
+    # definiteness in float32.
+    with enable_x64():
+      w_init = jnp.zeros((x.shape[1], 3))
+      b_init = jnp.zeros(3)
+      pytree_init = (w_init, b_init)
 
-    u = 1e2
-    l = -1e2
-    upper = (u * jnp.ones_like(w_init), u * jnp.ones_like(b_init))
-    lower = (l * jnp.ones_like(w_init), l * jnp.ones_like(b_init))
-    lbfgsb = LBFGSB(
-        fun=fun,
-        tol=1e-3,
-        maxiter=500,
-        use_gamma=use_gamma,
-        linesearch=linesearch,
-    )
-    # Test with positional argument.
-    _, info = lbfgsb.run(pytree_init, (lower, upper), data)
+      u = 1e2
+      l = -1e2
+      upper = (u * jnp.ones_like(w_init), u * jnp.ones_like(b_init))
+      lower = (l * jnp.ones_like(w_init), l * jnp.ones_like(b_init))
+      lbfgsb = LBFGSB(
+          fun=fun,
+          tol=1e-3,
+          maxiter=500,
+          use_gamma=use_gamma,
+          linesearch=linesearch,
+      )
+      # Test with positional argument.
+      _, info = lbfgsb.run(pytree_init, (lower, upper), data)
 
     # Check optimality conditions.
     self.assertLessEqual(info.error, 1e-2)
