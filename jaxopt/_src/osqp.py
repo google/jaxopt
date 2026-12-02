@@ -314,7 +314,7 @@ class BoxOSQP(base.IterativeSolver):
     \end{aligned}
 
   Equality constraints are obtained by setting l = u.
-  If the inequality is one-sided then ``jnp.inf can be used for u,
+  If the inequality is one-sided then ``jnp.inf`` can be used for u,
   and ``-jnp.inf`` for l.
 
   P must be a positive semidefinite (PSD) matrix.
