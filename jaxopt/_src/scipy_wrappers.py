@@ -290,7 +290,8 @@ class ScipyMinimize(ScipyWrapper):
     tol: the `tol` argument for `scipy.optimize.minimize`.
     options: the `options` argument for `scipy.optimize.minimize`.
     callback: called after each iteration, as callback(xk), where xk is the
-      current parameter vector.
+      current parameter vector. Any extra arguments that SciPy passes to the
+      callback (e.g. the ``state`` of 'trust-constr') are ignored.
     dtype: if not None, cast all NumPy arrays to this dtype. Note that some
       methods relying on FORTRAN code, such as the `L-BFGS-B` solver for
       `scipy.optimize.minimize`, require casting to float64.
@@ -390,7 +391,9 @@ class ScipyMinimize(ScipyWrapper):
 
     # wrap the callback so its arguments are of the same kind as fun
     if self.callback is not None:
-      def scipy_callback(x_onp: onp.ndarray):
+      # Some methods (e.g. 'trust-constr') call ``callback(xk, state)``; the
+      # extra arguments are ignored so that ``callback(xk)`` works everywhere.
+      def scipy_callback(x_onp: onp.ndarray, *unused_args):
         x_jnp = onp_to_jnp(x_onp)
         return self.callback(x_jnp)
     else:
