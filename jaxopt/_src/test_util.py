@@ -109,9 +109,18 @@ def logreg_skl(X, y, lam, tol=1e-5, fit_intercept=False,
   else:
     solver = "liblinear"
     multiclass = "ovr"
+  if penalty == "l2":
+    l1_ratio = 0.0
+  elif penalty == "l1":
+    l1_ratio = 1.0
+  elif penalty is None:
+    l1_ratio = 0.0
+  else:
+    raise ValueError(f"Unsupported penalty: {penalty!r}")
+  c_val = np.inf if penalty is None else 1. / (lam * X.shape[0])
   logreg = linear_model.LogisticRegression(fit_intercept=fit_intercept,
-                                           C=1. / (lam * X.shape[0]), tol=tol,
-                                           solver=solver, penalty=penalty,
+                                           C=c_val, tol=tol,
+                                           solver=solver, l1_ratio=l1_ratio,
                                            random_state=0)
   logreg = logreg.fit(X, y)
   if fit_intercept:
