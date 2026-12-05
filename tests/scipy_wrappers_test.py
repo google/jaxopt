@@ -159,6 +159,18 @@ class ScipyMinimizeTest(test_util.JaxoptTestCase):
     # at least one element
     self.assertNotEmpty(trace)
 
+  def test_callback_trust_constr(self):
+    # 'trust-constr' calls callback(xk, state) instead of callback(xk).
+    trace = []
+    def cb(xk):
+      self.assertEqual(xk.shape, (self.n_features, self.n_classes))
+      trace.append(1)
+    solver = ScipyMinimize(fun=self.logreg_fun, method='trust-constr',
+                           callback=cb)
+    pytree_init = jnp.zeros([self.n_features, self.n_classes])
+    solver.run(pytree_init, l2reg=self.default_l2reg, data=self.data)
+    self.assertNotEmpty(trace)
+
   def test_logreg(self):
     lbfgs = ScipyMinimize(fun=self.logreg_fun,
                           **self.solver_kwargs)
