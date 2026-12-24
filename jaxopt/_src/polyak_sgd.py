@@ -103,7 +103,8 @@ class PolyakSGD(base.StochasticSolver):
       ``(value, aux), grad = fun(...)``.
       At each iteration of the algorithm, the auxiliary outputs are stored
         in ``state.aux``.
-    fun_min: a lower bound on fun.
+    fun_min: a lower bound on the objective function, also denoted
+      :math:`f^\star` in the stochastic Polyak step-size literature.
 
     variant: which version of the stochastic Polyak step-size is implemented.
       Can be one of "SPS_max" or "SPS+".
