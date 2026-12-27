@@ -125,10 +125,15 @@ def prox_elastic_net(x: Any,
   if hyperparams is None:
     hyperparams = (1.0, 1.0)
 
-  lam = tree_util.tree_map(lambda y: hyperparams[0]*jnp.ones_like(
-      y), x) if type(hyperparams[0]) == float else hyperparams[0]
-  gam = tree_util.tree_map(lambda y: hyperparams[1]*jnp.ones_like(
-      y), x) if type(hyperparams[1]) == float else hyperparams[1]
+  def _broadcast(h):
+    # A single scalar or array (Python float or int, NumPy/JAX scalar, tracer)
+    # is broadcast to every leaf of x; otherwise h must be a pytree like x.
+    if jax.tree_util.treedef_is_leaf(jax.tree_util.tree_structure(h)):
+      return tree_util.tree_map(lambda y: h * jnp.ones_like(y), x)
+    return h
+
+  lam = _broadcast(hyperparams[0])
+  gam = _broadcast(hyperparams[1])
 
   def prox_l1(u, lambd): return jnp.sign(u) * jax.nn.relu(jnp.abs(u) - lambd)
 
